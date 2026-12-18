@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="fi" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FysioOpas – Luotettavat fysioterapiaohjeet arkeen</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        sage: {
+                            50: '#f4f7f6',
+                            100: '#e3ece9',
+                            200: '#c7dad4',
+                            300: '#a0bfb5',
+                            400: '#769f93',
+                            500: '#568276',
+                            600: '#42685e',
+                            700: '#37544d',
+                            800: '#2f453f',
+                            900: '#293a35',
+                        },
+                        teal: {
+                            600: '#2d6a6a',
+                            700: '#235353',
+                            800: '#1c4242',
+                        },
+                        sand: '#fafaf9',
+                        charcoal: '#2c3333',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Hienovaraiset animaatiot modaalille ja korttien nostolle */
+        .modal-enter {
+            animation: modalFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: scale(0.96) translateY(8px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        /* Tyylikäs valintaruutu ergonomialistalle */
+        .custom-checkbox:checked + div svg {
+            display: block;
+        }
+        .custom-checkbox:checked + div {
+            background-color: #2d6a6a;
+            border-color: #2d6a6a;
+        }
+        .custom-checkbox:checked ~ span {
+            text-decoration: line-through;
+            color: #6b7280;
+        }
+    </style>
+</head>
+<body class="bg-sand text-charcoal antialiased selection:bg-sage-200 selection:text-teal-800">
+
+    <!-- 1. Yläpalkki (Header / Navigaatio) -->
+    <header class="sticky top-0 z-40 w-full bg-white/90 backdrop-blur-md border-b border-sage-100">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo / Nimi -->
+                <a href="#etusivu" class="flex items-center gap-2.5 group focus:outline-none">
+                    <div class="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center shadow-sm group-hover:bg-teal-700 transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="text-xl font-bold tracking-tight text-charcoal">Fysio<span class="text-teal-600">Opas</span></span>
+                        <span class="block text-[10px] uppercase tracking-widest text-sage-600 font-medium -mt-1">Neuvonta &amp; Liike</span>
+                    </div>
+                </a>
+
+                <!-- Työpöytänavigaatio -->
+                <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-charcoal/80">
+                    <a href="#etusivu" class="hover:text-teal-600 transition-colors">Etusivu</a>
+                    <a href="#vaivat" class="hover:text-teal-600 transition-colors">Vaivat ja ohjeet</a>
+                    <a href="#ergonomia" class="hover:text-teal-600 transition-colors">Ergonomia</a>
+                    <a href="#ammattilaiselle" class="hover:text-teal-600 transition-colors">Ammattilaiselle</a>
+                    <a href="#yhteystiedot" class="px-5 py-2.5 rounded-full bg-teal-600 text-white hover:bg-teal-700 transition-all shadow-sm">
+                        Yhteystiedot
+                    </a>
+                </nav>
+
+                <!-- Mobiilivalikon painike -->
+                <button id="mobile-menu-btn" aria-label="Avaa valikko" class="md:hidden p-2 rounded-lg text-charcoal hover:bg-sage-100 transition-colors">
+                    <svg id="menu-icon-open" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                    <svg id="menu-icon-close" class="w-6 h-6 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobiilivalikko -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-sage-100 px-4 pt-3 pb-6 space-y-2 shadow-lg">
+            <a href="#etusivu" class="mobile-link block px-4 py-3 rounded-xl text-base font-medium text-charcoal hover:bg-sage-50 hover:text-teal-600">Etusivu</a>
+            <a href="#vaivat" class="mobile-link block px-4 py-3 rounded-xl text-base font-medium text-charcoal hover:bg-sage-50 hover:text-teal-600">Vaivat ja ohjeet</a>
+            <a href="#ergonomia" class="mobile-link block px-4 py-3 rounded-xl text-base font-medium text-charcoal hover:bg-sage-50 hover:text-teal-600">Ergonomia</a>
+            <a href="#ammattilaiselle" class="mobile-link block px-4 py-3 rounded-xl text-base font-medium text-charcoal hover:bg-sage-50 hover:text-teal-600">Milloin ammattilaiselle?</a>
+            <a href="#yhteystiedot" class="mobile-link block px-4 py-3 mt-2 rounded-xl text-center text-base font-medium bg-teal-600 text-white hover:bg-teal-700">Yhteystiedot</a>
+        </div>
+    </header>
+
+    <main>
+        <!-- 2. Hero-osio -->
+        <section id="etusivu" class="relative overflow-hidden pt-16 pb-20 lg:pt-24 lg:pb-28 bg-gradient-to-b from-sage-50 via-sand to-sand">
+            <!-- Hienovarainen taustamuoto -->
+            <div class="absolute top-0 right-0 -translate-y-12 translate-x-1/4 w-[500px] h-[500px] rounded-full bg-sage-200/30 blur-3xl pointer-events-none"></div>
+            
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                <div class="max-w-3xl mx-auto text-center">
+                    <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sage-100 text-teal-700 text-xs font-semibold tracking-wide uppercase mb-6">
+                        <span class="w-2 h-2 rounded-full bg-teal-600"></span>
+                        Näyttöön perustuvaa omahoitoa
+                    </span>
+                    <h1 class="text-3xl sm:text-5xl lg:text-6xl font-bold text-charcoal leading-[1.15] tracking-tight mb-6">
+                        Luotettavat fysioterapiaohjeet arjen vaivoihin ja ennaltaehkäisyyn
+                    </h1>
+                    <p class="text-lg sm:text-xl text-charcoal/75 leading-relaxed mb-10 max-w-2xl mx-auto">
+                        Selkeät, turvalliset ja fysioterapeutin laatimat itsehoito-ohjeet niskan, selän ja nivelten hyvinvointiin – helposti arkeen sovitettuna.
+                    </p>
+
+                    <!-- Toimintakehotuspainikkeet -->
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12">
+                        <a href="#vaivat" class="w-full sm:w-auto px-8 py-4 rounded-full bg-teal-600 text-white font-semibold hover:bg-teal-700 transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2">
+                            Selaa harjoitusohjeita
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </a>
+                        <a href="#ammattilaiselle" class="w-full sm:w-auto px-8 py-4 rounded-full bg-white text-charcoal font-semibold border border-sage-200 hover:border-teal-600 hover:text-teal-700 transition-all shadow-sm flex items-center justify-center gap-2">
+                            Milloin ammattilaiselle?
+                        </a>
+                    </div>
+
+                    <!-- Interaktiivinen pikahaku kehonosiin -->
+                    <div class="max-w-xl mx-auto">
+                        <label for="quick-search" class="sr-only">Hae vaivaa tai kehonosaa</label>
+                        <div class="relative flex items-center">
+                            <svg class="w-5 h-5 text-sage-500 absolute left-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                            </svg>
+                            <input 
+                                type="text" 
+                                id="quick-search" 
+                                placeholder="Etsi vaivaa tai aluetta (esim. niska, alaselkä, ranne)..." 
+                                class="w-full pl-12 pr-4 py-4 rounded-2xl bg-white border border-sage-200 text-charcoal placeholder:text-charcoal/40 shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-600/30 focus:border-teal-600 transition-all"
+                            >
+                        </div>
+                        <div class="flex flex-wrap justify-center gap-2 mt-4 text-xs text-charcoal/60">
+                            <span>Suosituimmat:</span>
+                            <button type="button" onclick="openConditionModal('niska')" class="underline hover:text-teal-600 transition-colors">Niska-hartiaseutu</button>
+                            <span>·</span>
+                            <button type="button" onclick="openConditionModal('alaselka')" class="underline hover:text-teal-600 transition-colors">Alaselkä</button>
+                            <span>·</span>
+                            <button type="button" onclick="openConditionModal('taukojumppa')" class="underline hover:text-teal-600 transition-colors">Taukojumppa</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Yleisimmät vaivat ja pikavalinnat (Interaktiiviset kortit) -->
+        <section id="vaivat" class="py-20 bg-white border-y border-sage-100">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+                    <div class="max-w-2xl">
+                        <h2 class="text-3xl font-bold text-charcoal tracking-tight mb-3">Yleisimmät vaivat ja ohjeet</h2>
+                        <p class="text-charcoal/70 text-lg">
+                            Valitse haluamasi kehonosa nähdäksesi kolme helppoa ja tehokasta vaiheittaista itsehoito-ohjetta toistoineen ja vinkkeineen.
+                        </p>
+                    </div>
+                    <p id="search-result-count" class="text-sm font-medium text-sage-600 hidden"></p>
+                </div>
+
+                <!-- Korttirudukko -->
+                <div id="conditions-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Kortit renderöidään dynaamisesti JavaScriptillä jotta haku/suodatus toimii sulavasti -->
+                </div>
+                <div id="no-results" class="hidden text-center py-12 bg-sage-50 rounded-2xl border border-dashed border-sage-200">
+                    <p class="text-charcoal/70 mb-3">Hakusanalla ei löytynyt ohjeita.</p>
+                    <button type="button" onclick="resetSearch()" class="px-5 py-2 rounded-full bg-teal-600 text-white text-sm font-medium hover:bg-teal-700 transition-colors">
+                        Näytä kaikki ohjeet
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Ergonomia ja ennaltaehkäisy -->
+        <section id="ergonomia" class="py-20 bg-sage-50/70">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-2xl mx-auto mb-14">
+                    <span class="text-teal-600 font-semibold text-sm uppercase tracking-wider">Ennaltaehkäisy</span>
+                    <h2 class="text-3xl font-bold text-charcoal tracking-tight mt-2 mb-4">Ergonomia ja arjen aktiivisuus</h2>
+                    <p class="text-charcoal/75 text-lg">
+                        Paras asento on aina seuraava asento. Pienillä säädöillä työpisteellä ja säännöllisellä liikkeellä ehkäiset suurimman osan rasitusvaivoista.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+                    <!-- Sarake 1: Vinkkikortti 1 -->
+                    <div class="bg-white p-8 rounded-2xl border border-sage-100 shadow-sm h-full">
+                        <div class="w-12 h-12 rounded-xl bg-sage-100 text-teal-600 flex items-center justify-center mb-6">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-bold text-charcoal mb-3">30 / 2 -sääntö</h3>
+                        <p class="text-charcoal/70 leading-relaxed mb-4">
+                            Pyri vaihtamaan asentoa tai nousemaan jaloittelemaan vähintään <strong>2 minuutiksi jokaista 30 istuttua minuuttia</strong> kohden.
+                        </p>
+                        <ul class="space-y-2.5 text-sm text-charcoal/75">
+                            <li class="flex items-start gap-2">
+                                <span class="text-teal-600 font-bold">•</span> Käytä vesilasin täyttöä tai puheluita luonnollisina taukoina.
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-teal-600 font-bold">•</span> Pyörittele hartioita ja ojenna rintarankaa lyhyesti.
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Sarake 2: Vinkkikortti 2 -->
+                    <div class="bg-white p-8 rounded-2xl border border-sage-100 shadow-sm h-full">
+                        <div class="w-12 h-12 rounded-xl bg-sage-100 text-teal-600 flex items-center justify-center mb-6">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-bold text-charcoal mb-3">Etätyöpisteen perusidea</h3>
+                        <p class="text-charcoal/70 leading-relaxed mb-4">
+                            Kehosi rakastaa vaihtelua. Jos sinulla ei ole sähköpöytää, voit vaihdella työskentelyä välillä keittiön tason ääressä seisten.
+                        </p>
+                        <ul class="space-y-2.5 text-sm text-charcoal/75">
+                            <li class="flex items-start gap-2">
+                                <span class="text-teal-600 font-bold">•</span> Erillinen näppäimistö ja hiiri pelastavat läppärityöläisen niskan.
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-teal-600 font-bold">•</span> Nosta näyttöä esimerkiksi kirjojen avulla silmien tasolle.
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Sarake 3: Interaktiivinen tarkistuslista -->
+                    <div class="bg-white p-8 rounded-2xl border-2 border-teal-600/20 shadow-md">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-xl font-bold text-charcoal">Tarkistuslista työpisteelle</h3>
+                            <span id="checklist-progress" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-sage-100 text-teal-700">0 / 5 valmis</span>
+                        </div>
+                        <p class="text-sm text-charcoal/65 mb-5">Rastita kohdat sitä mukaa, kun tarkistat oman työpisteesi:</p>
+                        
+                        <div class="space-y-3" id="ergo-checklist">
+                            <label class="flex items-start gap-3 cursor-pointer group p-2 -mx-2 rounded-lg hover:bg-sage-50 transition-colors">
+                                <input type="checkbox" class="sr-only custom-checkbox" onchange="updateChecklistProgress()">
+                                <div class="w-5 h-5 mt-0.5 rounded border-2 border-sage-300 flex items-center justify-center shrink-0 transition-colors bg-white">
+                                    <svg class="w-3.5 h-3.5 text-white hidden" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                                    </svg>
+                                </div>
+                                <span class="text-sm text-charcoal/85 transition-colors">Näytön yläreuna on suunnilleen silmien korkeudella.</span>
+                            </label>
+
+                            <label class="flex items-start gap-3 cursor-pointer group p-2 -mx-2 rounded-lg hover:bg-sage-50 transition-colors">
+                                <input type="checkbox" class="sr-only custom-checkbox" onchange="updateChecklistProgress()">
+                                <div class="w-5 h-5 mt-0.5 rounded border-2 border-sage-300 flex items-center justify-center shrink-0 transition-colors bg-white">
+                                    <svg class="w-3.5 h-3.5 text-white hidden" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                                    </svg>
+                                </div>
+                                <span class="text-sm text-charcoal/85 transition-colors">Kyynärvarret lepäävät rennosti pöydällä tai käsinojilla (~90° kulma).</span>
+                            </label>
+
+                            <label class="flex items-start gap-3 cursor-pointer group p-2 -mx-2 rounded-lg hover:bg-sage-50 transition-colors">
+                                <input type="checkbox" class="sr-only custom-checkbox" onchange="updateChecklistProgress()">
+                                <div class="w-5 h-5 mt-0.5 rounded border-2 border-sage-300 flex items-center justify-center shrink-0 transition-colors bg-white">
+                                    <svg class="w-3.5 h-3.5 text-white hidden" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                                    </svg>
+                                </div>
+                                <span class="text-sm text-charcoal/85 transition-colors">Jalkapohjat yltävät tukevasti lattialle (tai jalkatuelle).</span>
+                            </label>
+
+                            <label class="flex items-start gap-3 cursor-pointer group p-2 -mx-2 rounded-lg hover:bg-sage-50 transition-colors">
+                                <input type="checkbox" class="sr-only custom-checkbox" onchange="updateChecklistProgress()">
+                                <div class="w-5 h-5 mt-0.5 rounded border-2 border-sage-300 flex items-center justify-center shrink-0 transition-colors bg-white">
+                                    <svg class="w-3.5 h-3.5 text-white hidden" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                                    </svg>
+                                </div>
+                                <span class="text-sm text-charcoal/85 transition-colors">Alaselkä saa kevyen tuen tuolin selkänojasta.</span>
+                            </label>
+
+                            <label class="flex items-start gap-3 cursor-pointer group p-2 -mx-2 rounded-lg hover:bg-sage-50 transition-colors">
+                                <input type="checkbox" class="sr-only custom-checkbox" onchange="updateChecklistProgress()">
+                                <div class="w-5 h-5 mt-0.5 rounded border-2 border-sage-300 flex items-center justify-center shrink-0 transition-colors bg-white">
+                                    <svg class="w-3.5 h-3.5 text-white hidden" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                                    </svg>
+                                </div>
+                                <span class="text-sm text-charcoal/85 transition-colors">Taukomuistutus on asetettu (esim. puhelimeen tai kelloon).</span>
+                            </label>
+                        </div>
+                        <p id="checklist-done-msg" class="hidden mt-4 text-xs font-medium text-teal-700 bg-sage-100 p-3 rounded-xl text-center">
+                            Hienoa työtä! Työpisteesi ergonomia on nyt hyvällä mallilla.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. "Milloin hakeutua ammattilaiselle?" (Punaiset liput) -->
+        <section id="ammattilaiselle" class="py-20 bg-white">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="bg-[#fdf8f6] border border-[#eed6ce] rounded-3xl p-8 sm:p-12 shadow-sm">
+                    <div class="flex flex-col md:flex-row gap-8 items-start">
+                        <div class="w-14 h-14 rounded-2xl bg-[#f5e1da] text-[#a64b3b] flex items-center justify-center shrink-0">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-[#a64b3b]">Tärkeä turvallisuusohje</span>
+                            <h2 class="text-2xl sm:text-3xl font-bold text-charcoal mt-1 mb-4">Milloin hakeutua ammattilaiselle?</h2>
+                            <p class="text-charcoal/80 leading-relaxed mb-6">
+                                Itsehoito sopii erinomaisesti lieviin, arkisiin lihasjumeihin ja rasitustiloihin. Ota kuitenkin yhteyttä <strong>lääkäriin tai fysioterapeuttiin</strong>, jos huomaat jonkin seuraavista oireista ("punaiset liput"):
+                            </p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm text-charcoal/85">
+                                <div class="flex items-start gap-2.5 bg-white/80 p-3.5 rounded-xl border border-[#f2dfd8]">
+                                    <span class="text-[#a64b3b] font-bold mt-0.5">✕</span>
+                                    <span><strong>Puutuminen tai pistely</strong>, joka säteilee laajasti käteen tai jalkaan.</span>
+                                </div>
+                                <div class="flex items-start gap-2.5 bg-white/80 p-3.5 rounded-xl border border-[#f2dfd8]">
+                                    <span class="text-[#a64b3b] font-bold mt-0.5">✕</span>
+                                    <span><strong>Selkeä lihasheikkous</strong> (esim. jalka ei pidä tai esineet putoavat kädestä).</span>
+                                </div>
+                                <div class="flex items-start gap-2.5 bg-white/80 p-3.5 rounded-xl border border-[#f2dfd8]">
+                                    <span class="text-[#a64b3b] font-bold mt-0.5">✕</span>
+                                    <span><strong>Voimakas leposärky</strong>, joka herättää öisin eikä helpota asennonvaihdolla.</span>
+                                </div>
+                                <div class="flex items-start gap-2.5 bg-white/80 p-3.5 rounded-xl border border-[#f2dfd8]">
+                                    <span class="text-[#a64b3b] font-bold mt-0.5">✕</span>
+                                    <span><strong>Äkillinen vamma</strong>, kaatuminen tai voimakas turvotus ja kuumotus nivelessä.</span>
+                                </div>
+                            </div>
+                            <p class="text-xs text-charcoal/60 mt-6">
+                                Hätätapauksissa (kuten äkillinen virtsaamis- tai ulostamiskyvyn häiriö selkäkivun yhteydessä) hakeudu aina välittömästi päivystykseen.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. Tietoa sivustosta / Asiantuntijaprofiili -->
+        <section class="py-20 bg-sage-50/50 border-t border-sage-100">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="bg-white rounded-3xl p-8 sm:p-10 border border-sage-100 shadow-sm flex flex-col md:flex-row items-center gap-8 md:gap-12">
+                    <!-- Profiilikuva / Placeholder -->
+                    <div class="w-36 h-36 sm:w-44 sm:h-44 rounded-full bg-sage-100 border-4 border-white shadow-md overflow-hidden shrink-0 flex items-center justify-center">
+                        <img 
+                            src="https://placehold.co/400x400/e3ece9/2d6a6a?text=FT" 
+                            alt="Fysioterapeutin profiilikuva" 
+                            class="w-full h-full object-cover"
+                            onerror="this.src='https://placehold.co/400x400/e3ece9/2d6a6a?text=Fysio'"
+                        >
+                    </div>
+                    <!-- Esittelyteksti -->
+                    <div class="text-center md:text-left">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-teal-600">Sivuston takana</span>
+                        <h2 class="text-2xl font-bold text-charcoal mt-1 mb-2">Matti Meikäläinen, Fysioterapeutti (AMK)</h2>
+                        <p class="text-sm font-medium text-sage-600 mb-4">Tuki- ja liikuntaelinfysioterapia &amp; ergonomiaohjaus</p>
+                        <p class="text-charcoal/75 leading-relaxed mb-5">
+                            Olen koonnut tämän sivuston tehdäkseen tutkitusta fysioterapiatiedosta helposti lähestyttävää kaikille. Tavoitteeni on auttaa sinua ymmärtämään kehoasi paremmin ja löytämään pienet, arkeen sopivat teot, joilla pidät vaivat loitolla.
+                        </p>
+                        <div class="flex flex-wrap justify-center md:justify-start gap-3 text-xs font-medium text-charcoal/70">
+                            <span class="px-3 py-1.5 rounded-full bg-sage-50 border border-sage-200">✓ Laillistettu fysioterapeutti</span>
+                            <span class="px-3 py-1.5 rounded-full bg-sage-50 border border-sage-200">✓ 8+ vuoden kokemus</span>
+                            <span class="px-3 py-1.5 rounded-full bg-sage-50 border border-sage-200">✓ Tutkittuun tietoon perustuva</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. Yhteydenotto / Kysy fysioterapeutilta -lomake -->
+        <section id="yhteystiedot" class="py-20 bg-white border-t border-sage-100">
+            <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-10">
+                    <h2 class="text-3xl font-bold text-charcoal tracking-tight mb-3">Kysy fysioterapeutilta</h2>
+                    <p class="text-charcoal/70">
+                        Jäikö jokin ohje askarruttamaan tai toivotko sivustolle vinkkejä tiettyyn vaivaan? Lähetä viesti alla olevalla lomakkeella.
+                    </p>
+                </div>
+
+                <div class="bg-sage-50/70 p-6 sm:p-10 rounded-3xl border border-sage-100 shadow-sm">
+                    <form id="contact-form" class="space-y-5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                            <div>
+                                <label for="name" class="block text-sm font-medium text-charcoal mb-1.5">Nimi *</label>
+                                <input type="text" id="name" required placeholder="Etu- ja sukunimi"
+                                    class="w-full px-4 py-3 rounded-xl bg-white border border-sage-200 text-charcoal focus:outline-none focus:ring-2 focus:ring-teal-600/30 focus:border-teal-600 transition-all">
+                            </div>
+                            <div>
+                                <label for="email" class="block text-sm font-medium text-charcoal mb-1.5">Sähköposti *</label>
+                                <input type="email" id="email" required placeholder="nimi@esimerkki.fi"
+                                    class="w-full px-4 py-3 rounded-xl bg-white border border-sage-200 text-charcoal focus:outline-none focus:ring-2 focus:ring-teal-600/30 focus:border-teal-600 transition-all">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="topic" class="block text-sm font-medium text-charcoal mb-1.5">Aihe</label>
+                            <select id="topic"
+                                class="w-full px-4 py-3 rounded-xl bg-white border border-sage-200 text-charcoal focus:outline-none focus:ring-2 focus:ring-teal-600/30 focus:border-teal-600 transition-all">
+                                <option value="ohje">Kysymys harjoitusohjeesta</option>
+                                <option value="ergonomia">Ergonomia ja työpiste</option>
+                                <option value="yhteistyo">Ajanvaraus / Yhteistyö</option>
+                                <option value="muu">Muu palaute tai aihetoive</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="message" class="block text-sm font-medium text-charcoal mb-1.5">Viesti *</label>
+                            <textarea id="message" rows="4" required placeholder="Kirjoita kysymyksesi tai palautteesi tähän..."
+                                class="w-full px-4 py-3 rounded-xl bg-white border border-sage-200 text-charcoal focus:outline-none focus:ring-2 focus:ring-teal-600/30 focus:border-teal-600 transition-all resize-y"></textarea>
+                        </div>
+
+                        <button type="submit"
+                            class="w-full sm:w-auto px-8 py-3.5 rounded-full bg-teal-600 text-white font-semibold hover:bg-teal-700 transition-all shadow-sm hover:shadow">
+                            Lähetä viesti
+                        </button>
+                    </form>
+
+                    <!-- Vahvistusviesti lähetyksen jälkeen -->
+                    <div id="form-success" class="hidden text-center py-8">
+                        <div class="w-16 h-16 rounded-full bg-teal-600/10 text-teal-600 flex items-center justify-center mx-auto mb-4">
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-bold text-charcoal mb-2">Kiitos viestistäsi!</h3>
+                        <p class="text-charcoal/70 max-w-md mx-auto mb-6">
+                            Viestisi on vastaanotettu (esittelylomake). Palaan asiaan antamaasi sähköpostiosoitteeseen mahdollisimman pian.
+                        </p>
+                        <button type="button" onclick="resetContactForm()" class="text-sm font-semibold text-teal-600 hover:underline">
+                            Lähetä uusi viesti
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 8. Alatunniste (Footer) -->
+    <footer class="bg-charcoal text-white/80 py-14">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-10 pb-10 border-b border-white/10">
+                <div>
+                    <span class="text-2xl font-bold text-white tracking-tight">Fysio<span class="text-sage-300">Opas</span></span>
+                    <p class="text-sm text-white/60 mt-3 leading-relaxed">
+                        Selkeää ja luotettavaa fysioterapianeuvontaa arjen hyvinvointiin, palautumiseen ja ennaltaehkäisyyn.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="text-sm font-semibold text-white uppercase tracking-wider mb-4">Pikalinkit</h4>
+                    <ul class="space-y-2.5 text-sm">
+                        <li><a href="#etusivu" class="hover:text-sage-300 transition-colors">Etusivu</a></li>
+                        <li><a href="#vaivat" class="hover:text-sage-300 transition-colors">Vaivat ja ohjeet</a></li>
+                        <li><a href="#ergonomia" class="hover:text-sage-300 transition-colors">Ergonomia ja tarkistuslista</a></li>
+                        <li><a href="#ammattilaiselle" class="hover:text-sage-300 transition-colors">Milloin ammattilaiselle?</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-sm font-semibold text-white uppercase tracking-wider mb-4">Vastuuvapauslauseke</h4>
+                    <p class="text-xs text-white/60 leading-relaxed">
+                        Sivuston ohjeet ovat yleisiä neuvontavinkkejä eivätkä korvaa yksilöllistä terveydenhuollon ammattilaisen arviota, diagnoosia tai hoitoa. Suorita harjoitteet aina kivun sallimissa rajoissa.
+                    </p>
+                </div>
+            </div>
+            <div class="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-white/50 gap-4">
+                <p>&copy; 2026 FysioOpas. Kaikki oikeudet pidätetään.</p>
+                <p>Suunniteltu hyvinvoinnin tueksi</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modaali-ikkuna harjoitusohjeille -->
+    <div id="exercise-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-charcoal/60 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col modal-enter">
+            <!-- Modaalin yläosa -->
+            <div class="px-6 py-5 sm:px-8 sm:py-6 bg-sage-50 border-b border-sage-100 flex items-start justify-between gap-4">
+                <div>
+                    <span id="modal-category" class="text-xs font-semibold uppercase tracking-wider text-teal-600">Itsehoito-ohje</span>
+                    <h3 id="modal-title" class="text-2xl font-bold text-charcoal mt-1">Alueen nimi</h3>
+                </div>
+                <button type="button" onclick="closeModal()" aria-label="Sulje ikkuna" class="p-2 rounded-full bg-white text-charcoal/70 hover:text-charcoal hover:bg-sage-100 border border-sage-200 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Modaalin sisältö (vieritettävä) -->
+            <div class="p-6 sm:p-8 overflow-y-auto space-y-6">
+                <p id="modal-intro" class="text-charcoal/75 leading-relaxed"></p>
+                <div id="modal-steps" class="space-y-4">
+                    <!-- Vaiheittaiset ohjeet lisätään tähän -->
+                </div>
+                <div class="bg-sage-50 border border-sage-200 rounded-2xl p-4 flex items-start gap-3">
+                    <svg class="w-5 h-5 text-teal-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <p id="modal-tip" class="text-sm text-charcoal/80"></p>
+                </div>
+            </div>
+
+            <!-- Modaalin alaosa -->
+            <div class="px-6 py-4 bg-white border-t border-sage-100 flex justify-end">
+                <button type="button" onclick="closeModal()" class="px-6 py-2.5 rounded-full bg-teal-600 text-white text-sm font-semibold hover:bg-teal-700 transition-colors">
+                    Sulje ohje
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript: Interaktiivisuus ja data -->
+    <script>
+        // Tietokanta yleisimmistä vaivoista ja niiden 3 vaiheittaisesta ohjeesta
+        const conditionsData = [
+            {
+                id: 'niska',
+                title: 'Niska-hartiaseutu',
+                shortDesc: 'Jännitysniska, päänsärky ja yläselän jäykkyys päätetyöstä.',
+                keywords: 'niska hartia kaularanka päänsärky jännitys jumi',
+                icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>`,
+                intro: 'Niska-hartiaseudun jännitys johtuu usein pitkäkestoisesta staattisesta asennosta. Nämä kolme liikettä vilkastuttavat verenkiertoa ja vapauttavat kireyttä.',
+                steps: [
+                    { name: '1. Kaksoisleukaliike (Niskan syvien lihasten aktivointi)', reps: '10 toistoa, pito 3 sekuntia', desc: 'Vedä leukaa kevyesti suoraan taaksepäin ikään kuin tekisit kaksoisleukaa. Pidä katse koko ajan suoraan eteenpäin ja niska pitkänä.' },
+                    { name: '2. Harteiden nosto ja rentoutus', reps: '8–10 rauhallista toistoa', desc: 'Hengitä sisään ja nosta hartiat korvia kohti. Uloshengityksellä päästä hartiat täysin rennosti alas ja kuvittele lapaluiden liukuvan taskuihin.' },
+                    { name: '3. Lempeä venytys sivulle', reps: '2 x 30 sekuntia / puoli', desc: 'Kallista päätä oikealle olkapäälle ja anna vasemman käden roikkua raskaana alaspäin. Älä kisko päätä väkisin, vaan anna painovoiman tehdä työn.' }
+                ],
+                tip: 'Tee liikkeet mieluiten kerran päivässä tai aina kun huomaat pään työntyvän kohti näyttöä.'
+            },
+            {
+                id: 'alaselka',
+                title: 'Alaselkä',
+                shortDesc: 'Jäykkyys istumisen jälkeen, väsymys ja lievä selkäkipu.',
+                keywords: 'alaselkä selkä ristiselkä istuminen jäykkä',
+                icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>`,
+                intro: 'Alaselkä pitää liikkeestä. Kevyt rangan liikuttelu ja lonkankoukistajien avaaminen helpottavat painetta alaselässä nopeasti.',
+                steps: [
+                    { name: '1. Kissa–lehmä-liike konttausasennossa', reps: '10–12 rauhallista kierrosta', desc: 'Pyöristä selkää kohti kattoa uloshengityksellä ja notkista kevyesti sisäänhengityksellä. Liike on kivuton ja sulava.' },
+                    { name: '2. Lantion keinutus selinmakuulla', reps: '12 toistoa', desc: 'Makaa selällään polvet koukussa. Paina alaselkää kevyesti lattiaa vasten ja vapauta sitten takaisin neutraaliin asentoon.' },
+                    { name: '3. Lonkankoukistajan avaus', reps: '2 x 30 sekuntia / puoli', desc: 'Ota toispolviseisonta (tyyny polven alla). Työnnä lantiota kevyesti eteenpäin pitäen pakara jännitettynä ja selkä suorana.' }
+                ],
+                tip: 'Lyhyt 10–15 minuutin kävelylenkki tasaisella alustalla on yksi parhaista lääkkeistä jumiutuneelle alaselälle.'
+            },
+            {
+                id: 'olkapaat',
+                title: 'Olkapäät',
+                shortDesc: 'Rintarangan kireys, eteen kääntyneet hartiat ja liikerajoitus.',
+                keywords: 'olkapää lapaluu rintaranka kiertäjäkalvosin käsi',
+                icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707"/>`,
+                intro: 'Olkapään hyvinvointi riippuu paljon rintarangan liikkuvuudesta ja lapaluun tuesta. Avaa etupuolta ja aktivoi yläselkää.',
+                steps: [
+                    { name: '1. Lapaluiden veto yhteen', reps: '3 x 10 toistoa', desc: 'Pidä kädet vartalon vierellä koukussa. Vedä lapaluita kevyesti yhteen ja hieman alaspäin kuin puristaisit kynää niiden välissä.' },
+                    { name: '2. Rintalihaksen venytys oviaukossa', reps: '2 x 30 sekuntia', desc: 'Aseta kyynärvarret ovenkarmille hartioiden tasolle ja astu kevyesti eteenpäin, kunnes tunnet miellyttävän venytyksen rinnassa.' },
+                    { name: '3. Seinään nojaten käsien liu’utus', reps: '8–10 toistoa', desc: 'Seiso selkä seinää vasten. Liu’uta käsiä varovasti ylös ja alas pitäen kyynärpäät mahdollisimman lähellä seinää kivun rajoissa.' }
+                ],
+                tip: 'Muista pitää liikkeet kivuttomina: terävä kipu olkapäässä on merkki siitä, että liikerataa kannattaa pienentää.'
+            },
+            {
+                id: 'polvet',
+                title: 'Polvet ja alaraajat',
+                shortDesc: 'Polven etuosan rasitus, nilkan jäykkyys ja pohkeiden kireys.',
+                keywords: 'polvi jalka alaraaja nilkka pohje reisi',
+                icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>`,
+                intro: 'Vahvat pakara- ja reisilihakset suojaavat polviniveltä iskuilta. Nämä harjoitteet sopivat lempeään vahvistamiseen.',
+                steps: [
+                    { name: '1. Tuolilta ylösnousu', reps: '3 x 10 toistoa', desc: 'Istu tuolin reunalla. Nouse ylös hallitusti ilman käsien apua ja laskeudu hitaasti alas. Pidä polvet ja varpaat samaan suuntaan.' },
+                    { name: '2. Pohkeen venytys seinää vasten', reps: '2 x 30 sekuntia / puoli', desc: 'Astu toinen jalka taakse, pidä kantapää maassa ja polvi suorana. Nojaa eteenpäin kunnes tunnet venytyksen pohkeessa.' },
+                    { name: '3. Nilkan liikkuvuus ja pumppaus', reps: '15 toistoa / jalka', desc: 'Nostele päkiöitä ja varpaita vuorotellen maasta istuen tai seisten. Vilkastuttaa tehokkaasti alaraajojen verenkiertoa.' }
+                ],
+                tip: 'Hyvä polvilinjaus tarkoittaa, ettei polvi pääse kiertymään sisäänpäin kyykistyessä tai portaita noustessa.'
+            },
+            {
+                id: 'ranteet',
+                title: 'Ranteet ja kyynärpäät',
+                shortDesc: 'Hiirikäsi, kyynärvarren rasitus ja ranteiden jäykkyys.',
+                keywords: 'ranne kyynärpää sormi hiirikäsi käsi tenniskyynärpää',
+                icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M7 11.5V14m0-2.5v-6a1.5 1.5 0 113 0m-3 6a1.5 1.5 0 00-3 0v2a7.5 7.5 0 0015 0v-5a1.5 1.5 0 00-3 0m-6-3V11m0-5.5v-1a1.5 1.5 0 013 0v1m0 0V11m0-5.5a1.5 1.5 0 013 0v3m0 0V11"/>`,
+                intro: 'Toistotyö hiirellä ja näppäimistöllä rasittaa kyynärvarren pieniä lihaksia. Säännöllinen venyttely ja ranteiden pyörittely auttavat.',
+                steps: [
+                    { name: '1. Ranteen ojentajien venytys', reps: '2 x 20–30 sekuntia / puoli', desc: 'Ojenna käsi suoraksi eteen kämmen alaspäin. Taivuta rannetta kevyesti alaspäin toisella kädellä, kunnes kyynärvarren päällä tuntuu venytys.' },
+                    { name: '2. Ranteen koukistajien venytys', reps: '2 x 20–30 sekuntia / puoli', desc: 'Ojenna käsi eteen kämmen ylöspäin. Vedä sormia varovasti itseäsi kohti ja alaspäin toisella kädellä.' },
+                    { name: '3. Sormien avaus ja nyrkistys', reps: '15–20 toistoa', desc: 'Purista kädet kevyesti nyrkkiin ja avaa sitten sormet mahdollisimman haralleen. Nopea liike elvyttää verenkiertoa.' }
+                ],
+                tip: 'Tarkista, ettei ranteesi taivu voimakkaasti ylöspäin näppäimistöä käyttäessäsi – laske näppäimistön takajalat alas.'
+            },
+            {
+                id: 'taukojumppa',
+                title: 'Taukojumppa & Ergonomia',
+                shortDesc: 'Nopea 3 minuutin piristysruiske työpäivän keskelle.',
+                keywords: 'taukojumppa ergonomia etätyö piristys liike työpäivä',
+                icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>`,
+                intro: 'Kolme minuuttia liikettä riittää palauttamaan verenkierron, virkistämään mielen ja katkaisemaan istumisen haitat.',
+                steps: [
+                    { name: '1. Kurotus kohti kattoa', reps: '5 kertaa / puoli', desc: 'Nouse seisomaan. Kurota vuorotellen oikealla ja vasemmalla kädellä korkealle kohti kattoa niin, että kylki venyy.' },
+                    { name: '2. Rintarangan kierrot', reps: '8 kiertoa / puoli', desc: 'Vie kädet rinnan eteen. Kierrä ylävartaloa rauhallisesti sivulta toiselle pitäen lantion mahdollisimman paikallaan.' },
+                    { name: '3. Varpaille nousu ja ravistelu', reps: '15 toistoa', desc: 'Nouse päkiöille ja laskeudu hallitusti alas. Ravistele lopuksi käsiä ja jalkoja rennosti 15 sekuntia.' }
+                ],
+                tip: 'Kun teet taukojumpan seisten ja otat pari syvää hengitystä, keskittymiskykysi paranee välittömästi.'
+            }
+        ];
+
+        // Korttien renderöinti
+        function renderConditions(items) {
+            const grid = document.getElementById('conditions-grid');
+            const noResults = document.getElementById('no-results');
+            grid.innerHTML = '';
+
+            if (items.length === 0) {
+                noResults.classList.remove('hidden');
+                return;
+            }
+            noResults.classList.add('hidden');
+
+            items.forEach(item => {
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.onclick = () => openConditionModal(item.id);
+                card.className = 'text-left group bg-sand hover:bg-white p-6 rounded-2xl border border-sage-100 hover:border-teal-600/40 shadow-sm hover:shadow-md transition-all duration-200 flex flex-col justify-between focus:outline-none focus:ring-2 focus:ring-teal-600/30';
+                
+                card.innerHTML = `
+                    <div>
+                        <div class="w-12 h-12 rounded-xl bg-sage-100 text-teal-600 group-hover:bg-teal-600 group-hover:text-white flex items-center justify-center mb-5 transition-colors">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                ${item.icon}
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-bold text-charcoal mb-2 group-hover:text-teal-700 transition-colors">${item.title}</h3>
+                        <p class="text-sm text-charcoal/70 leading-relaxed mb-6">${item.shortDesc}</p>
+                    </div>
+                    <div class="flex items-center text-sm font-semibold text-teal-600 gap-1.5 mt-auto">
+                        Katso 3 ohjetta
+                        <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                        </svg>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Alustetaan kaikki kortit
+        renderConditions(conditionsData);
+
+        // Interaktiivinen pikahaku / suodatus
+        const searchInput = document.getElementById('quick-search');
+        const resultCount = document.getElementById('search-result-count');
+
+        searchInput.addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase().trim();
+            if (!query) {
+                renderConditions(conditionsData);
+                resultCount.classList.add('hidden');
+                return;
+            }
+            const filtered = conditionsData.filter(item => 
+                item.title.toLowerCase().includes(query) ||
+                item.shortDesc.toLowerCase().includes(query) ||
+                item.keywords.toLowerCase().includes(query)
+            );
+            renderConditions(filtered);
+            resultCount.textContent = `Löytyi ${filtered.length} ohjetta`;
+            resultCount.classList.remove('hidden');
+        });
+
+        function resetSearch() {
+            searchInput.value = '';
+            renderConditions(conditionsData);
+            resultCount.classList.add('hidden');
+        }
+
+        // Modaalin hallinta
+        const modal = document.getElementById('exercise-modal');
+
+        function openConditionModal(id) {
+            const item = conditionsData.find(c => c.id === id);
+            if (!item) return;
+
+            document.getElementById('modal-title').textContent = item.title;
+            document.getElementById('modal-intro').textContent = item.intro;
+            document.getElementById('modal-tip').textContent = 'Vinkki: ' + item.tip;
+
+            const stepsContainer = document.getElementById('modal-steps');
+            stepsContainer.innerHTML = '';
+
+            item.steps.forEach(step => {
+                const stepEl = document.createElement('div');
+                stepEl.className = 'p-4 sm:p-5 rounded-2xl bg-sand border border-sage-100';
+                stepEl.innerHTML = `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+                        <h4 class="font-bold text-charcoal">${step.name}</h4>
+                        <span class="inline-block w-fit text-xs font-semibold px-2.5 py-1 rounded-full bg-sage-100 text-teal-700">${step.reps}</span>
+                    </div>
+                    <p class="text-sm text-charcoal/75 leading-relaxed">${step.desc}</p>
+                `;
+                stepsContainer.appendChild(stepEl);
+            });
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+
+        // Suljetaan modaali klikkaamalla taustaa tai Esc-näppäimellä
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeModal();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+                closeModal();
+            }
+        });
+
+        // Ergonomian tarkistuslistan laskuri
+        function updateChecklistProgress() {
+            const checkboxes = document.querySelectorAll('#ergo-checklist .custom-checkbox');
+            const checkedCount = Array.from(checkboxes).filter(cb => cb.checked).length;
+            const total = checkboxes.length;
+            
+            document.getElementById('checklist-progress').textContent = `${checkedCount} / ${total} valmis`;
+            
+            const doneMsg = document.getElementById('checklist-done-msg');
+            if (checkedCount === total) {
+                doneMsg.classList.remove('hidden');
+            } else {
+                doneMsg.classList.add('hidden');
+            }
+        }
+
+        // Mobiilivalikon toiminta
+        const mobileBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const iconOpen = document.getElementById('menu-icon-open');
+        const iconClose = document.getElementById('menu-icon-close');
+
+        mobileBtn.addEventListener('click', () => {
+            const isHidden = mobileMenu.classList.toggle('hidden');
+            iconOpen.classList.toggle('hidden', !isHidden);
+            iconClose.classList.toggle('hidden', isHidden);
+        });
+
+        // Sulje mobiilivalikko linkkiä klikattaessa
+        document.querySelectorAll('.mobile-link').forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+                iconOpen.classList.remove('hidden');
+                iconClose.classList.add('hidden');
+            });
+        });
+
+        // Yhteydenottolomakkeen käsittely
+        const contactForm = document.getElementById('contact-form');
+        const formSuccess = document.getElementById('form-success');
+
+        contactForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            contactForm.classList.add('hidden');
+            formSuccess.classList.remove('hidden');
+        });
+
+        function resetContactForm() {
+            contactForm.reset();
+            formSuccess.classList.add('hidden');
+            contactForm.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
